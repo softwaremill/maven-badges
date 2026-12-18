@@ -48,6 +48,11 @@ function splitVersion(version: string): string[] {
   return parts.map(p => p.toString());
 }
 
+// Missing numeric parts compare as zero, missing qualifiers as the general availability release.
+function missingPart(opposite: string): string {
+  return /^\d+$/.test(opposite) ? '0' : 'ga';
+}
+
 export class ComparableVersion {
   private parts: string[];
   constructor(public version: string) {
@@ -59,8 +64,8 @@ export class ComparableVersion {
     const b = other.parts;
     const len = Math.max(a.length, b.length);
     for (let i = 0; i < len; i++) {
-      const x = a[i] !== undefined ? a[i] : '0';
-      const y = b[i] !== undefined ? b[i] : '0';
+      const x = a[i] ?? missingPart(b[i]);
+      const y = b[i] ?? missingPart(a[i]);
       // Try to compare as numbers first
       const xNum = Number(x);
       const yNum = Number(y);
